@@ -1,6 +1,6 @@
 *.pyc
 .vscode/
-db/data
+# db/data
 web/node_modules
 db/databse.sql
 # db/data sudo chown -R mrdas:mrdas ./db
