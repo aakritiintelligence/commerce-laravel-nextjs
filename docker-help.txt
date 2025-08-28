@@ -1,0 +1,69 @@
+
+systemctl stop docker
+systemctl start docker
+systemctl restart docker
+
+FROM aakritiintell/ecommerce-web:beta .
+
+----------------------------------
+docker build --no-cache -t aakritiintell/ecommerce-web:beta .
+
+docker push aakritiintell/ecommerce-web:beta 
+
+
+# run bash in docker image
+docker run -it a91be9fb24c6 /bin/bash 
+
+# start the container from docker image
+docker run a91be9fb24c6
+
+# start container in deamon/background mode
+docker run -d ba0875655004
+----------------------------------------
+
+----------------------------------
+docker push aakritiintell/ecommerce-web:beta
+----------------------------------
+docker pull aakritiintell/ecommerce-web:beta
+----------------------------------
+----------------------------------------
+# pull image from docker hub
+docker pull org/image:latest
+
+# push image to docker hub
+docker push org/image:latest
+---------------------------------------
+# tag a docker image
+docker tag f4eb546f6370 tag
+
+# remove stopped containers
+docker container prune
+
+# remove a docker image
+docker rmi 313fc01bccb8
+
+# list running containers
+docker ps
+
+# list running containers including stopped containers
+docker ps -a
+
+# start a stopped container
+docker start e5dca836aab0
+
+# stop a running container 
+docker stop e5dca836aab0
+
+# run a bash shell into an already running container
+docker exec -it ee1c4af1913a /bin/bash
+
+docker exec -it ee1c4af1913a /bin/bash
+
+# run a cmd in a container and exit
+docker exec ee1c4af1913a cmd
+
+# commit a container to create image
+docker commit container_id tag
+
+# check logs
+docker logs -f test

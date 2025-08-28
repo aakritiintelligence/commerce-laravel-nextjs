@@ -1,0 +1,91 @@
+# Stage 1: Build
+FROM aakritiintell/ecommerce-web:beta AS build
+
+WORKDIR /web
+
+COPY package*.json ./
+
+RUN npm ci
+
+COPY . .
+RUN npm run build
+
+# Stage 2: Production
+FROM aakritiintell/ecommerce-web:beta AS production
+
+WORKDIR /web
+
+COPY package*.json ./
+RUN npm ci --omit=dev
+
+# Copy built web from build stage
+COPY --from=build /web/.next .next
+COPY --from=build /web/public public
+COPY --from=build /web/server.js server.js
+COPY --from=build /web/.env .env
+COPY --from=build /web/node_modules node_modules
+COPY --from=build /web/package*.json ./
+
+EXPOSE 3000
+
+# Start web with pm2-runtime
+CMD ["pm2-runtime", "npm", "--", "run", "start"]
+
+## ==========================================
+## ==========================================
+## ==========================================
+
+# # Stage 1: Build
+# FROM node:24.5.0 AS build
+
+# WORKDIR /web
+
+# # Install PM2 globally (optional for build, can skip here)
+# RUN npm install -g pm2
+
+# # Install dependencies needed for libssl1.1
+# RUN apt-get update && apt-get install -y wget dpkg \
+#   && wget http://archive.ubuntu.com/ubuntu/pool/main/o/openssl/libssl1.1_1.1.1f-1ubuntu2_amd64.deb \
+#   && dpkg -i libssl1.1_1.1.1f-1ubuntu2_amd64.deb \
+#   && rm libssl1.1_1.1.1f-1ubuntu2_amd64.deb \
+#   && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# # Copy and install dependencies
+# COPY package*.json ./
+# RUN npm ci
+
+# # Copy app source code and build
+# COPY . .
+# RUN npm run build
+
+# # Stage 2: Production
+# FROM node:24.5.0 AS production
+
+# WORKDIR /web
+
+# # Install PM2 globally
+# RUN npm install -g pm2
+
+# # Install dependencies needed for libssl1.1
+# RUN apt-get update && apt-get install -y wget dpkg \
+#   && wget http://archive.ubuntu.com/ubuntu/pool/main/o/openssl/libssl1.1_1.1.1f-1ubuntu2_amd64.deb \
+#   && dpkg -i libssl1.1_1.1.1f-1ubuntu2_amd64.deb \
+#   && rm libssl1.1_1.1.1f-1ubuntu2_amd64.deb \
+#   && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# # Copy package.json and install production dependencies
+# COPY package*.json ./
+# RUN npm ci --omit=dev
+
+# # Copy built app and server.js from build stage
+# COPY --from=build /web/.next .next
+# COPY --from=build /web/public public
+# COPY --from=build /web/server.js server.js
+# COPY --from=build /web/.env .env
+# COPY --from=build /web/node_modules node_modules
+
+# # Expose port
+# EXPOSE 3000
+
+# # Start the custom server using PM2
+# CMD ["pm2-runtime", "npm", "--", "run", "start"]

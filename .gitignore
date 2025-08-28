@@ -1,0 +1,10 @@
+*.pyc
+.vscode/
+db/data
+web/node_modules
+db/databse.sql
+# db/data sudo chown -R mrdas:mrdas ./db
+web/.next
+web/.env
+admin/.env
+.env

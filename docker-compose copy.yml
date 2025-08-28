@@ -1,0 +1,198 @@
+# services:
+#   backend:
+#     build:
+#       context: ./admin
+#       dockerfile: Dockerfile
+#     container_name: backend
+#     image: aakritiintell/ecommerce-admin:latest
+#     restart: unless-stopped
+#     env_file: ./admin/.env
+#     ports:
+#       - "9000:9000"
+#     volumes:
+#       - ./admin:/var/www/
+#     depends_on:
+#       - db
+#       - redis
+#     networks:
+#       - proxy_network
+
+#   web:
+#     build:
+#       context: ./web
+#       dockerfile: Dockerfile
+#     container_name: web
+#     image: aakritiintell/ecommerce-web:latest
+#     restart: unless-stopped
+#     env_file: ./web/.env
+#     ports:
+#       - "3001:3000"
+#     depends_on:
+#       - db
+#       - backend
+#     networks:
+#       - proxy_network   
+
+#   redis:
+#     image: redis:7.0-alpine          
+#     container_name: redis
+#     restart: unless-stopped
+#     ports:
+#       - "6379:6379"
+#     networks:
+#       - proxy_network
+
+#   db:
+#     image: mysql:8.0
+#     container_name: db
+#     restart: unless-stopped
+#     env_file: .env
+#     environment:
+#       MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+#       MYSQL_DATABASE: ${DB_DATABASE}
+#       MYSQL_USER: ${DB_USERNAME}
+#       MYSQL_PASSWORD: ${DB_PASSWORD}
+#     volumes:
+#       - ./db/data:/var/lib/mysql
+#     networks:
+#       - proxy_network
+
+#   phpmyadmin:
+#     image: phpmyadmin/phpmyadmin
+#     container_name: phpmyadmin
+#     restart: unless-stopped
+#     env_file: .env
+#     ports:
+#       - "8080:80"
+#     environment:
+#       PMA_HOST: db
+#       PMA_PORT: ${DB_PORT}
+#     depends_on:
+#       - db
+#     networks:
+#       - proxy_network
+
+#   nginx:
+#     image: nginx:latest
+#     restart: always
+#     env_file: .env
+#     ports:
+#       - "3000:80"
+#     volumes:
+#       - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+#       - ./nginx/proxy.conf:/etc/nginx/proxy.conf
+#       - ./nginx/conf.d:/etc/nginx/conf.d
+#       - ./nginx/log:/var/log/nginx
+#     networks:
+#       - proxy_network
+
+
+# networks:
+#   # command ->> docker network create proxy_network
+#   proxy_network:
+#     external: true
+#     driver: bridge
+      
+# volumes:
+#   db_data:
+#     driver: local
+
+services:
+  backend:
+    build:
+      context: ./admin
+      dockerfile: Dockerfile
+    container_name: backend
+    image: aakritiintell/ecommerce-admin:latest
+    restart: unless-stopped
+    env_file: ./admin/.env
+    ports:
+      - "9000:9000"       
+    volumes:
+      - ./admin:/var/www/
+    depends_on:
+      - db
+      - redis
+    networks:
+      - proxy_network
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    container_name: web
+    image: aakritiintell/ecommerce-web:latest
+    restart: unless-stopped
+    env_file: ./web/.env
+    expose:
+      - "3000"            # internal only (served by nginx)
+    depends_on:
+      - backend
+    networks:
+      - proxy_network   
+
+  redis:
+    image: redis:7.0-alpine          
+    container_name: redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    networks:
+      - proxy_network
+
+  db:
+    image: mysql:8.0
+    container_name: db
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: ${DB_DATABASE}
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ./db/data:/var/lib/mysql
+    networks:
+      - proxy_network
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: phpmyadmin
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "8080:80"
+    environment:
+      PMA_HOST: db
+      PMA_PORT: ${DB_PORT}
+    depends_on:
+      - db
+    networks:
+      - proxy_network
+
+  nginx:
+    image: nginx:latest
+    restart: always
+    env_file: .env
+    ports:
+      - "3000:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+      - ./nginx/proxy.conf:/etc/nginx/proxy.conf
+      - ./nginx/conf.d:/etc/nginx/conf.d
+      - ./nginx/log:/var/log/nginx
+    depends_on:
+      - web
+      - backend
+    networks:
+      - proxy_network
+
+
+networks:
+  proxy_network:
+    external: true
+    driver: bridge
+      
+volumes:
+  db_data:
+    driver: local
